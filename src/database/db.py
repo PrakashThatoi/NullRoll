@@ -7,17 +7,17 @@ def hash_pass(password):
 
 
 def check_teacher_exist(username):
-    response = supabase.table('teachers').select("username").eq("username",username).execute()
+    response = supabase.table('teachers').select('userid').eq("userid",username).execute()
     return len(response.data)>0
 
 def create_teacher(username , password , name ):
     data = {
-        "username" : username,
+        "userid" : username,
         "password" : hash_pass(password),
         "name" : name
     }
 
-    response = supabase.select("teachers").insert(data).execute()
+    response = supabase.table("teachers").insert(data).execute()
 
     return response.data
 
@@ -26,9 +26,9 @@ def check_pass(password , hash_password):
     return bcrypt.checkpw(password.encode() , hash_password.encode())
 
 def teacher_login(username , password):
-    res = supabase.table("teachers").select("*").eq("username",username).execute()
+    res = supabase.table("teachers").select("*").eq("userid",username).execute()
     if res.data:
-        teacher = res.date[0]
+        teacher = res.data[0]
         if check_pass(password, teacher["password"]):
             return teacher
         return None
