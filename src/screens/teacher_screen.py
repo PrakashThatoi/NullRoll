@@ -19,7 +19,55 @@ def teacher_screen():
 
 
 def teacher_dashboard():
-    st.header(f"Hi {st.session_state.user_data['name']} welcome back", text_alignment="center")
+    teacher_data = st.session_state.user_data
+    c1 , c2 = st.columns(2 , vertical_alignment='top' , gap='xxlarge')
+    
+    with c1 :
+        header_dashbord()
+
+    with c2 :
+        st.header(f"Hi {teacher_data['name']} welcome back", text_alignment="center")
+        if st.button("Lgout " , type= 'secondary' , key='loginbackbtn' , shortcut='control+backspace',icon=":material/home:" ):
+            st.session_state['is_login'] = False
+            del st.session_state.user_data
+            st.rerun()
+
+    st.space()
+
+    if "current_teacher_tab" not in st.session_state:
+        st.session_state.current_teacher_tab = 'take_attendance'
+    tab1 , tab2 , tab3 = st.columns(3)
+
+    with tab1 :
+        type1  = 'primary' if  st.session_state.current_teacher_tab == 'take_attendance' else 'tertiary'
+        if st.button("Take attendance " ,  width='stretch' , icon=':material/ar_on_you:' , type= type1):
+            st.session_state.current_teacher_tab = 'take_attendance'
+            st.rerun()
+    with tab2 :
+        type2  = 'primary' if  st.session_state.current_teacher_tab == 'manage_subject' else 'tertiary'
+        if st.button("Manage subjects " ,  width='stretch' , icon=':material/book_ribbon:' , type= type2):
+            st.session_state.current_teacher_tab = 'manage_subject'
+            st.rerun()
+    with tab3 :
+        type3  = 'primary' if  st.session_state.current_teacher_tab == 'attendance_records' else 'tertiary'
+        if st.button("Attendance records" ,  width='stretch' , icon=':material/cards_stack:' , type = type3):
+            st.session_state.current_teacher_tab = 'attendance_records'
+            st.rerun()
+
+    if st.session_state.current_teacher_tab == "take_attendance":
+        teacher_tab_take_attendance()
+    if st.session_state.current_teacher_tab == "manage_subject":
+        teacher_tab_manage_subject()
+    if st.session_state.current_teacher_tab == "attendance_records":
+        teacher_tab_attendance_records()
+
+def teacher_tab_attendance_records():
+    st.subheader(f'this is {st.session_state.current_teacher_tab}')
+def teacher_tab_manage_subject():
+    st.subheader(f'this is {st.session_state.current_teacher_tab}')
+def teacher_tab_take_attendance():
+    st.subheader(f'this is {st.session_state.current_teacher_tab}')
+
 
 
 def register_teacher(teacher_name , teacher_password, cnf_password , teacher_username):

@@ -32,21 +32,21 @@ def style_base_layout():
                 color: #0b0636 !important;
             }
             button{
-                background : #5865F2 !important ;
+                background-color : #5865F2 !important ;
                 border-radius : 1.5rem !important;
                 padding : 10px 20px !important ;
                 border : none !important ; 
                 transition : transform 0.25s ease-in-out !important ;
             }
             button[kind = 'secondary']{
-                 background : #EB439E !important ;
+                 background-color : #EB439E !important ;
                  border-radius : 1.5rem !important;
                  padding : 10px 20px !important ;
                  border : none !important ; 
                  transition : transform 0.25s ease-in-out !important ;
              }
             button[kind = 'tertiary']{
-                 background : #FFF !important ;
+                 background-color : #fff !important ;
                  border-radius : 1.5rem !important;
                  padding : 10px 20px !important ;
                  border : none !important ; 

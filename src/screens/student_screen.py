@@ -88,7 +88,9 @@ def register():
                         face_embd = encodings[0].tolist()
                         voice_embd = None
                         if voice_embd:
+                            print("here is the problem")
                             voice_embd = get_voice_embedding(audio_data.read())
+                            print(f"voice embedd : {voice_embd}")
                         responce_data = create_student(new_name , face_embd , voice_embd)
 
                         if responce_data:

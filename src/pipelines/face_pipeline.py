@@ -73,7 +73,6 @@ def predict_attendance(class_image):
     model_data = get_trained_model()
 
     if not model_data : 
-        print("this is from not part")
         return detected_student , [] , len(encodings)
 
     clf = model_data['clf']
@@ -95,7 +94,7 @@ def predict_attendance(class_image):
         best_match_score = np.min(distances) if len(distances) > 0 else 1.0
 
         resemblence_threshold = 0.6
-        
+
         if best_match_score <= resemblence_threshold : 
             detected_student[predicted_id] = True
 
