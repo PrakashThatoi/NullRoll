@@ -1,5 +1,6 @@
 from src.database.config import supabase
 import bcrypt
+import streamlit as st
 
 
 def hash_pass(password):
@@ -37,3 +38,11 @@ def teacher_login(username , password):
 def get_all_students():
     response = supabase.table('students').select("*").execute()
     return response.data
+
+def create_student(new_name , face_embedding , voice_embedding = None):
+    data = {"name" : new_name , "face_embedd" : face_embedding  , "voice_embedd" : voice_embedding}
+    try :
+        response = supabase.table("students").insert(data).execute()
+        return response.data
+    except Exception as e:
+        st.error(e)

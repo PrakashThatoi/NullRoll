@@ -2,12 +2,12 @@ import numpy as np
 import streamlit as st
 import io
 import librosa
-from resemblyzer import VoiceEncodder , preprocess_wav
+from resemblyzer import VoiceEncoder , preprocess_wav
 
 
 @st.cache_resource
 def load_voice_encodder():
-    return VoiceEncodder()
+    return VoiceEncoder()
 
 def get_voice_embedding(audio_bytes):
     try:
