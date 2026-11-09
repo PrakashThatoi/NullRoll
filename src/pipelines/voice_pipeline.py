@@ -16,8 +16,8 @@ def get_voice_embedding(audio_bytes):
         audio , sr = librosa.load(io.BytesIO(audio_bytes) , sr = 16000)
         wav = preprocess_wav(audio)
         embedding = encoder.embed_utterance(wav)
-
-        return embedding.toList()
+        print(embedding)
+        return embedding.tolist()
     except Exception as e:
         st.error("Voice Recognition Error")
         print(e)

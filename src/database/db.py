@@ -46,3 +46,31 @@ def create_student(new_name , face_embedding , voice_embedding = None):
         return response.data
     except Exception as e:
         st.error(e)
+
+def create_subject(sub_code , sub_name , section , teacher_id):
+    data = {
+        'subject_code':sub_code , 
+        "name" : sub_name , 
+        "section" : section , 
+        "teacher_id" : teacher_id
+    }
+    try:
+        response = supabase.table('subjects').insert(data).execute()
+        return response.data
+    except Exception as e :
+        st.error(f"Subject Insertion error : {e}")
+
+def give_teacher_subjects(teacher_id):
+    response = supabase.table("subjects").select(" * , subject_students(count) , attendance_logs(timestamp)").eq("teacher_id" , teacher_id).execute()
+    subjects = response.data
+
+    for subject in subjects :
+        subject['total_students'] = subject.get("subject_students" , [{}])[0].get("count" , 0) if subject.get("subjects_student") else 0
+        attendance = subject.get("attendance_logs" , [])
+        uniq_sessions = len(set(log['timestamp'] for log in attendance))
+        subject["total_classes"] = uniq_sessions
+
+        subject.pop("subjects_students" , None)
+        subject.pop("attendance_logs" , None)
+
+    return subjects
