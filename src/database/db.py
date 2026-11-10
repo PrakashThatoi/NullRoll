@@ -74,3 +74,27 @@ def give_teacher_subjects(teacher_id):
         subject.pop("attendance_logs" , None)
 
     return subjects
+
+def enroll_student_to_subject(student_id , subject_id):
+    data = {
+        "student_id" : student_id ,
+        "subject_id" : subject_id
+    }
+    res = supabase.table("subject_students").insert(data).execute()
+
+    return res.data
+
+
+def unenroll_student_to_subject(student_id , subject_id):
+    
+    res = supabase.table("subject_students").delete().eq('student_id' , student_id).eq("subject_id" , subject_id).execute()
+
+    return res.data
+
+def get_student_subjects(student_id):
+    res = supabase.table("subject_students").select('*, subjects(*)').eq("student_id" , student_id).execute()
+    return res.data
+
+def get_student_attendance(student_id):
+    res = supabase.table("attendance_logs").select('*, subjects(*)').eq("student_id" , student_id).execute()
+    return res.data
