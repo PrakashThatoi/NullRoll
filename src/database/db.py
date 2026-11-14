@@ -65,12 +65,12 @@ def give_teacher_subjects(teacher_id):
     subjects = response.data
 
     for subject in subjects :
-        subject['total_students'] = subject.get("subject_students" , [{}])[0].get("count" , 0) if subject.get("subjects_student") else 0
+        subject['total_students'] = subject.get("subject_students" , [{}])[0].get("count" , 0) if subject.get("subject_students") else 0
         attendance = subject.get("attendance_logs" , [])
         uniq_sessions = len(set(log['timestamp'] for log in attendance))
         subject["total_classes"] = uniq_sessions
 
-        subject.pop("subjects_students" , None)
+        subject.pop("subject_students" , None)
         subject.pop("attendance_logs" , None)
 
     return subjects

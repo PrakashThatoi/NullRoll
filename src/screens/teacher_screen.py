@@ -1,4 +1,5 @@
 import streamlit as st
+import numpy as np
 from src.ui.base_layout import style_base_layout , style_background_dashboard
 from src.components.header import header_dashbord 
 from src.components.footer import footer
@@ -7,6 +8,10 @@ import time
 from src.components.dialog_create_subject import create_subject_dialog
 from src.components.subject_card import subject_card
 from src.components.dialog_share_subject import share_subject_dialog
+from src.components.dialog_add_photos import add_photo_dialog
+from src.pipelines.face_pipeline import predict_attendance
+from src.database.config import supabase
+from datetime import datetime
 
 def teacher_screen():
     style_background_dashboard()
@@ -56,7 +61,72 @@ def teacher_tab_manage_subject():
 
     
 def teacher_tab_take_attendance():
-    st.subheader(f'this is {st.session_state.current_teacher_tab}')
+    teacher_id = st.session_state.user_data.get("teacher_id")
+    st.header("Take the Attendance.")
+
+    if "attendance_image" not in st.session_state :
+        st.session_state.attendance_image = []
+
+    subjects = give_teacher_subjects(teacher_id=teacher_id)
+
+    if not subjects :
+        st.warning("You have not created any subjects yet ! please create one to begin .")
+        return
+
+    subject_options = {f"{s['name']} - {s['subject_code']}" : s['subject_id'] for s in subjects}
+
+    col1 , col2 = st.columns([3,1])
+
+    with col1 :
+        selected_subject_label = st.selectbox("Select Subjects" , options= list(subject_options.keys()))
+
+    with col2 :
+        if st.button("Add photos" ,type = "primary" , width="stretch" , icon = ":material/photo_prints:"):
+            add_photo_dialog()
+
+    st.divider()
+
+    if st.session_state.attendance_image :
+        st.header("Added Photos :")
+        image_cols = st.columns(4)
+
+        for idx , img  in enumerate(st.session_state.attendance_image):
+            with image_cols[idx % 4]:
+                st.image(img , caption= f"Picture {idx+1}" , width = 'stretch')
+        c1 , c2 , c3  = st.columns(3)
+
+        with c1 :
+            if st.button("clear all photos" , width= "stretch" , type = 'tertiary' , icon = ':material/delete:'):
+                st.session_state.attendance_image = []
+                st.reurn()
+
+        with c2 :
+            has_photos = bool(st.session_state.attendance_image)
+            if st.button("Run face analysis" , width= "stretch" , type = 'secondary' , icon = ':material/analytics:'):
+                with st.spinner("Deep scanning Class room photos "):
+                    all_detected_ids = {}
+
+                    for idx , img in st.session_state.attendance_image:
+                        img_np = np.array(img.convert("RGB"))
+                        detected , _ , _ = predict_attendance(img_np)
+
+                        if detected :
+                            for sid in detected.keys():
+                                student_id = int(sid)
+                                all_detected_ids.setdefault(student_id , []).append(f'Photo {idx+1}')
+
+                    all_enrolled_res = supabase.table("subject_students").select("* , students(*)").eq("subject_id" , selected_subject_label).execute()
+                    all_enrolled_student = all_enrolled_res.data
+
+                    if not all_enrolled_student :
+                        st.warning("No students Enrolled in the subject")
+                    else:
+                        result  , attendance_to_log = []  , []
+                        current_time_stamp = datetime.strftime("%Y-%m-%dT%H:%M%s")
+                        print(current_time_stamp)
+
+                    
+
 
 
 
