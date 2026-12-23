@@ -93,7 +93,7 @@ def predict_attendance(class_image):
         distances = np.linalg.norm(student_embeddings - encoding , axis= 1)
         best_match_score = np.min(distances) if len(distances) > 0 else 1.0
 
-        resemblence_threshold = 0.6
+        resemblence_threshold = 0.55
 
         if best_match_score <= resemblence_threshold : 
             detected_student[predicted_id] = True

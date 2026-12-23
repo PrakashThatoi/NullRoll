@@ -56,7 +56,7 @@ def student_dashboard():
         stats_map[sid]['total'] += 1
         
         if log.get('is_present'):
-            stats_map[sid]["atended"] += 1
+            stats_map[sid]["attended"] += 1
     
     cols = st.columns(2)
 
@@ -138,7 +138,7 @@ def register():
         new_name = st.text_input("Enter your name :")
 
         st.subheader("Optional : Voice Enrollment ")
-        st.info("Enroll yourself for voice only attendance")
+        st.info("Enroll yourself for voice  attendance")
 
         try: 
             audio_data = st.audio_input("Record a short phase like : I am present , My name is Prakash")
@@ -155,7 +155,6 @@ def register():
                         face_embd = encodings[0].tolist()
                         voice_embd = None
                         if voice_embd:
-                            print("here is the problem")
                             voice_embd = get_voice_embedding(audio_data.read())
                             print(f"voice embedd : {voice_embd}")
                         responce_data = create_student(new_name , face_embd , voice_embd)

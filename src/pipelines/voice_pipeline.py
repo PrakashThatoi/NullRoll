@@ -45,10 +45,9 @@ def identify_speaker(new_embed , candidates_dict , threshold = 0.65):
 
 def process_bulk_audio(audio_bytes , candidates_dict , threshold = 0.65):
     try:
-        encoder = get_voice_embedding()
+        encoder = load_voice_encodder()
         audio , sr = librosa.load(io.BytesIO(audio_bytes) , sr = 16000)
         segments = librosa.effects.split(audio , top_db = 30)
-
         identified_res = {}
 
         for start , end in segments :
@@ -58,12 +57,14 @@ def process_bulk_audio(audio_bytes , candidates_dict , threshold = 0.65):
             wav = preprocess_wav(segment_audio)
             embedding = encoder.embed_utterance(wav)
 
-            sid , score = identify_speaker(embedding , candidates_dict)
+            sid , score = identify_speaker(embedding , candidates_dict , threshold)
 
-            if sid :
+            if sid and score >= threshold:
                 if sid not in identified_res  or score > identified_res[sid]:
                     identified_res[sid] = score
+        return identified_res
 
     except Exception as e :
         st.error("Bulk process error")
+        st.write(e)
         return {}

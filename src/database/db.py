@@ -27,7 +27,11 @@ def check_pass(password , hash_password):
     return bcrypt.checkpw(password.encode() , hash_password.encode())
 
 def teacher_login(username , password):
-    res = supabase.table("teachers").select("*").eq("userid",username).execute()
+    try:
+        res = supabase.table("teachers").select("*").eq("userid",username).execute()
+    except Exception as e:
+        st.error("Data base connection problem .")
+        
     if res.data:
         teacher = res.data[0]
         if check_pass(password, teacher["password"]):
@@ -97,4 +101,8 @@ def get_student_subjects(student_id):
 
 def get_student_attendance(student_id):
     res = supabase.table("attendance_logs").select('*, subjects(*)').eq("student_id" , student_id).execute()
+    return res.data
+
+def create_attendance(logs):
+    res = supabase.table("attendance_logs").insert(logs).execute()
     return res.data

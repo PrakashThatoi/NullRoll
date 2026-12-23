@@ -1,5 +1,6 @@
 import streamlit as st
 import numpy as np
+import pandas as pd
 from src.ui.base_layout import style_base_layout , style_background_dashboard
 from src.components.header import header_dashbord 
 from src.components.footer import footer
@@ -9,10 +10,11 @@ from src.components.dialog_create_subject import create_subject_dialog
 from src.components.subject_card import subject_card
 from src.components.dialog_share_subject import share_subject_dialog
 from src.components.dialog_add_photos import add_photo_dialog
+from src.components.dialog_add_vocice import add_voice_dialog
 from src.pipelines.face_pipeline import predict_attendance
 from src.database.config import supabase
 from datetime import datetime
-
+from src.components.dialog_attendance_result import image_attendance_result_dialog
 def teacher_screen():
     style_background_dashboard()
     style_base_layout()
@@ -66,6 +68,7 @@ def teacher_tab_take_attendance():
 
     if "attendance_image" not in st.session_state :
         st.session_state.attendance_image = []
+        
 
     subjects = give_teacher_subjects(teacher_id=teacher_id)
 
@@ -75,60 +78,102 @@ def teacher_tab_take_attendance():
 
     subject_options = {f"{s['name']} - {s['subject_code']}" : s['subject_id'] for s in subjects}
 
-    col1 , col2 = st.columns([3,1])
-
+    if "attendance_type" not in st.session_state:
+        st.session_state.attendance_type = 'image'
+    col1 , col2 = st.columns(2)
     with col1 :
-        selected_subject_label = st.selectbox("Select Subjects" , options= list(subject_options.keys()))
-
+        type1 = "primary" if st.session_state.attendance_type == "image" else "tertiary"
+        if st.button("Image Attendance" , width = "stretch" , type = type1):
+            st.session_state.attendance_type = "image"
+            st.rerun()
     with col2 :
-        if st.button("Add photos" ,type = "primary" , width="stretch" , icon = ":material/photo_prints:"):
-            add_photo_dialog()
+        type2 = "primary" if st.session_state.attendance_type == "voice" else "tertiary"
+        if st.button("Voice Attendance" , width = "stretch" , type = type2):
+            st.session_state.attendance_type = "voice"
+            st.rerun()
 
-    st.divider()
+    if st.session_state.attendance_type == 'image':
 
-    if st.session_state.attendance_image :
-        st.header("Added Photos :")
-        image_cols = st.columns(4)
+        col1 , col2 = st.columns([3,1] , vertical_alignment="bottom")
 
-        for idx , img  in enumerate(st.session_state.attendance_image):
-            with image_cols[idx % 4]:
-                st.image(img , caption= f"Picture {idx+1}" , width = 'stretch')
-        c1 , c2 , c3  = st.columns(3)
+        with col1 :
+            selected_subject_label = st.selectbox("Select Subjects" , options= list(subject_options.keys()))
 
-        with c1 :
-            if st.button("clear all photos" , width= "stretch" , type = 'tertiary' , icon = ':material/delete:'):
-                st.session_state.attendance_image = []
-                st.reurn()
+        with col2 :
+            if st.button("Add photos" ,type = "primary" , width="stretch" , icon = ":material/photo_prints:"):
+                add_photo_dialog()
 
-        with c2 :
-            has_photos = bool(st.session_state.attendance_image)
-            if st.button("Run face analysis" , width= "stretch" , type = 'secondary' , icon = ':material/analytics:'):
-                with st.spinner("Deep scanning Class room photos "):
-                    all_detected_ids = {}
+        st.divider()
 
-                    for idx , img in st.session_state.attendance_image:
-                        img_np = np.array(img.convert("RGB"))
-                        detected , _ , _ = predict_attendance(img_np)
+        if st.session_state.attendance_image :
+            st.header("Added Photos :")
+            image_cols = st.columns(4)
 
-                        if detected :
-                            for sid in detected.keys():
-                                student_id = int(sid)
-                                all_detected_ids.setdefault(student_id , []).append(f'Photo {idx+1}')
+            for idx , img  in enumerate(st.session_state.attendance_image):
+                with image_cols[idx % 4]:
+                    st.image(img , caption= f"Picture {idx+1}" , width = 'stretch')
+            c1 , c2   = st.columns(2)
 
-                    all_enrolled_res = supabase.table("subject_students").select("* , students(*)").eq("subject_id" , selected_subject_label).execute()
-                    all_enrolled_student = all_enrolled_res.data
+            with c1 :
+                if st.button("clear all photos" , width= "stretch" , type = 'tertiary' , icon = ':material/delete:'):
+                    st.session_state.attendance_image = []
+                    st.rerun()
 
-                    if not all_enrolled_student :
-                        st.warning("No students Enrolled in the subject")
-                    else:
-                        result  , attendance_to_log = []  , []
-                        current_time_stamp = datetime.strftime("%Y-%m-%dT%H:%M%s")
-                        print(current_time_stamp)
+            with c2 :
+                if st.button("Run face analysis" , width= "stretch" , type = 'secondary' , icon = ':material/analytics:'):
+                    with st.spinner("Deep scanning Class room photos "):
+                        all_detected_ids = {}
 
-                    
+                        for idx , img in enumerate(st.session_state.attendance_image):
+                            img_np = np.array(img.convert("RGB"))
+                            detected , _ , _ = predict_attendance(img_np)
 
+                            if detected :
+                                for sid in detected.keys():
+                                    student_id = int(sid)
+                                    all_detected_ids.setdefault(student_id , []).append(f'Photo {idx+1}')
 
+                        all_enrolled_res = supabase.table("subject_students").select("* , students(*)").eq("subject_id" , subject_options.get(selected_subject_label)).execute()
+                        all_enrolled_student = all_enrolled_res.data
 
+                        if not all_enrolled_student :
+                            st.warning("No students Enrolled in the subject")
+                        else:
+                            result  , attendance_to_log = []  , []
+                            current_time_stamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+                            for node in all_enrolled_student :
+                                student = node['students']
+                                sources = all_detected_ids.get(int(student['student_id']) , [])
+                                is_present = len(sources) > 0
+
+                                result.append({
+                                    "Name" : student['name'] , 
+                                    "Student_id" :student['student_id'] , 
+                                    "Source" : sources if is_present else "_" ,
+                                    "Status" : "✅present" if is_present else "❌absent"
+                                })
+
+                                attendance_to_log.append({
+                                    'student_id' : student['student_id'] ,
+                                    'subject_id' : subject_options.get(selected_subject_label) , 
+                                    'timestamp' : current_time_stamp , 
+                                    "is_present" : is_present
+                                })
+
+                            image_attendance_result_dialog(pd.DataFrame(result) , attendance_to_log)
+
+    else:
+        col1 , col2 = st.columns([2,1] , vertical_alignment= "bottom")
+        with col1 :
+            selected_subject_label = st.selectbox("Select Subjects" , options= list(subject_options.keys()))
+            sub_id = subject_options.get(selected_subject_label)
+
+        with col2:
+            if st.button("Record voices" ,type = "primary" , width="stretch" , icon = ":material/graphic_eq:"):
+                add_voice_dialog(sub_id)
+        
+        st.divider()
 
 def register_teacher(teacher_name , teacher_password, cnf_password , teacher_username):
     if not teacher_password or not teacher_username or not teacher_name or not cnf_password:
