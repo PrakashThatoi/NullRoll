@@ -4,7 +4,7 @@ import pandas as pd
 from src.ui.base_layout import style_base_layout , style_background_dashboard
 from src.components.header import header_dashbord 
 from src.components.footer import footer
-from src.database.db import check_teacher_exist , create_teacher ,teacher_login ,give_teacher_subjects
+from src.database.db import check_teacher_exist , create_teacher ,teacher_login ,give_teacher_subjects , get_attendance_record
 import time
 from src.components.dialog_create_subject import create_subject_dialog
 from src.components.subject_card import subject_card
@@ -30,7 +30,42 @@ def teacher_screen():
 
 
 def teacher_tab_attendance_records():
-    st.subheader(f'this is {st.session_state.current_teacher_tab}')
+    st.header("Attendance Record ")
+    teacher_id = st.session_state.user_data.get('teacher_id')
+    res = get_attendance_record(teacher_id)
+
+    if not res :
+        return
+    data = []
+    for r in res :
+        ts = r.get("timestamp")
+
+        data.append({
+            "ts_group":ts.split(".")[0] if ts else None,
+            "Time" : datetime.fromisoformat(ts).strftime("%Y-%m-%d %I:%m %p") if ts else None,
+            "Subject": r['subjects']["name"] , 
+            "subject_code" : r['subjects']["subject_code"],
+            "Is_present" : bool(r.get("is_present" , False))
+        })
+
+    df = pd.DataFrame(data)
+
+    summary = (
+        df.groupby(["ts_group" , "Time" , "Subject" , "subject_code" , "Is_present"])
+        .agg(
+            present_students = ("Is_present" , "sum"),
+            total_students = ("Is_present" , 'count')
+        )
+        .reset_index()
+    )
+
+    summary["Attendance Stats"]  = (
+        "✅ " + summary['present_students'].astype("str") +" / " +summary['total_students'].astype("str")
+    )
+    final_df = (summary.sort_values(by="ts_group" ) 
+                [['Time' ,'Subject' , 'subject_code' , 'Attendance Stats' ]]
+            )
+    st.dataframe(final_df)
 def teacher_tab_manage_subject():
     teacher_id = st.session_state.user_data['teacher_id']
     col1 , col2 = st.columns(2)

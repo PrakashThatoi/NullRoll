@@ -106,3 +106,7 @@ def get_student_attendance(student_id):
 def create_attendance(logs):
     res = supabase.table("attendance_logs").insert(logs).execute()
     return res.data
+
+def get_attendance_record(teacher_id):
+    res = supabase.table("attendance_logs").select("* , subjects!inner(*)").eq('subjects.teacher_id' , teacher_id).execute()
+    return res.data
