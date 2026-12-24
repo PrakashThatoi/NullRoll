@@ -6,6 +6,10 @@ from src.components.dialog_auto_enroll import autoenroll_dialog
 
 
 def main():
+    st.set_page_config(
+        page_icon= "https://i.ibb.co/YTYGn5qV/logo.png" ,
+        page_title= "NullRoll - Effortless attendance powered by photo & voice"
+    )
     if 'login_type' not in st.session_state:
         st.session_state['login_type'] = None
 

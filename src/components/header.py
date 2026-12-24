@@ -6,7 +6,7 @@ def header_home():
     st.markdown(f'''
         <div style = "display:flex ; flex-direction:column; align-items:center ; justfy-content:center; margin:10px 0;"> 
             <img src ="{logo_url}" style = "height:100px;"/>
-            <h1 style="color:#E0E3FF;">SNAP</br>CLASS</h1>
+            <h1 style="color:#E0E3FF;">Null Roll</h1>
         </div>
     ''',unsafe_allow_html=True)
 
@@ -16,6 +16,6 @@ def header_dashbord():
     st.markdown(f'''
         <div style = "display:flex ; justify-content:center; gap :8px ; align-items : center ;"> 
             <img src ="{logo_url}" style = "height:100px;"/>
-            <h2 style="  color: #5865ED ;">SNAP</br>CLASS</h2>
+            <h2 style="  color: #5865ED ;">Null Roll</h2>
            </div>
         ''',unsafe_allow_html=True)
